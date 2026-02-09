@@ -1,15 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
+import { FavoritesProvider } from '../context/FavoritesContext';
 import BookCard from '../components/BookCard/BookCard';
 import BookList from '../components/BookList/BookList';
 import Loader from '../components/Loader/Loader';
 import ErrorMessage from '../components/ErrorMessage/ErrorMessage';
 import Pagination from '../components/Pagination/Pagination';
 
-// Helper pour wrapper les composants qui utilisent react-router
+// Helper pour wrapper les composants qui utilisent react-router et le contexte favoris
 const renderWithRouter = (component) => {
-  return render(<BrowserRouter>{component}</BrowserRouter>);
+  return render(
+    <BrowserRouter>
+      <FavoritesProvider>{component}</FavoritesProvider>
+    </BrowserRouter>
+  );
 };
 
 // ===== Tests du composant Loader =====

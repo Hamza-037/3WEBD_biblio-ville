@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { getBookDetails, getBookEditions, getCoverUrl, getCoverByOlid } from '../services/openLibraryApi';
+import { getBookDetails, getBookEditions, getAuthorDetails, getCoverUrl, getCoverByOlid } from '../services/openLibraryApi';
+import { useFavoritesContext } from '../context/FavoritesContext';
 import WikiInfo from '../components/WikiInfo/WikiInfo';
-import FavoriteButton from '../components/FavoriteButton/FavoriteButton';
 import Loader from '../components/Loader/Loader';
 import ErrorMessage from '../components/ErrorMessage/ErrorMessage';
 import { formatSubjects } from '../utils/formatters';
@@ -18,9 +18,11 @@ import { isValidWorkId } from '../utils/validators';
 function BookDetail() {
   const { workId } = useParams();
   const navigate = useNavigate();
+  const { isFavorite, toggleFavorite } = useFavoritesContext();
 
   const [book, setBook] = useState(null);
   const [editions, setEditions] = useState([]);
+  const [authors, setAuthors] = useState([]); // Noms d'auteurs lisibles
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -54,6 +56,26 @@ function BookDetail() {
         if (!cancelled) {
           setBook(bookData);
           setEditions(editionsData);
+
+          // Charger les noms d'auteurs en parallèle
+          if (bookData?.authors && bookData.authors.length > 0) {
+            const authorPromises = bookData.authors.map(async (a) => {
+              const authorKey = a.author?.key || (typeof a.author === 'string' ? a.author : null);
+              if (authorKey) {
+                const authorData = await getAuthorDetails(authorKey);
+                return {
+                  key: authorKey,
+                  name: authorData?.name || authorKey.split('/').pop(),
+                };
+              }
+              return { key: 'unknown', name: 'Auteur inconnu' };
+            });
+
+            const authorResults = await Promise.all(authorPromises);
+            if (!cancelled) {
+              setAuthors(authorResults);
+            }
+          }
         }
       } catch (err) {
         if (!cancelled) {
@@ -161,12 +183,14 @@ function BookDetail() {
 
   const coverUrl = getCover();
   const description = getDescription();
-  const authorIds = getAuthorNames();
   const subjects = formatSubjects(book.subjects, 8);
   const editionMeta = getEditionMeta();
 
-  // Titre pour la recherche Wikipedia (on prend le premier auteur si dispo)
-  const firstAuthor = authorIds.length > 0 ? authorIds[0] : '';
+  // Noms d'auteurs pour les favoris (fallback sur les IDs si pas encore chargés)
+  const authorNames = authors.length > 0 ? authors.map(a => a.name) : getAuthorNames();
+
+  // Premier auteur pour la recherche Wikipedia
+  const firstAuthorName = authors.length > 0 ? authors[0].name : '';
 
   return (
     <div className="book-detail-page">
@@ -183,6 +207,7 @@ function BookDetail() {
               src={coverUrl}
               alt={`Couverture de ${book.title}`}
               className="book-detail-cover"
+              loading="lazy"
               onError={(e) => {
                 // Fallback si l'image ne charge pas
                 e.target.style.display = 'none';
@@ -201,25 +226,38 @@ function BookDetail() {
         </div>
 
         <div className="book-detail-info">
-          <div className="book-detail-header">
+          <div className="book-detail-title-row">
             <h1 className="book-detail-title">{book.title}</h1>
-            <FavoriteButton book={{ key: `/works/${workId}`, title: book.title, author_name: authorIds, first_publish_year: book.first_publish_date }} variant="button" />
+            <button
+              className={`fav-btn fav-btn-detail ${isFavorite(`/works/${workId}`) ? 'active' : ''}`}
+              onClick={() => toggleFavorite({
+                key: `/works/${workId}`,
+                title: book.title,
+                author_name: authorNames,
+                cover_i: book.covers?.[0] || null,
+                first_publish_year: book.first_publish_date || null,
+                edition_count: book.edition_count || null,
+              })}
+              aria-label={isFavorite(`/works/${workId}`) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            >
+              {isFavorite(`/works/${workId}`) ? '★ Favori' : '☆ Ajouter aux favoris'}
+            </button>
           </div>
 
           {/* Auteurs */}
-          {authorIds.length > 0 && (
+          {authors.length > 0 && (
             <p className="book-detail-authors">
               par{' '}
-              {authorIds.map((id, i) => (
-                <span key={id}>
+              {authors.map((author, i) => (
+                <span key={author.key}>
                   <a
-                    href={`https://openlibrary.org/authors/${id}`}
+                    href={`https://openlibrary.org${author.key}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {id}
+                    {author.name}
                   </a>
-                  {i < authorIds.length - 1 ? ', ' : ''}
+                  {i < authors.length - 1 ? ', ' : ''}
                 </span>
               ))}
             </p>
@@ -286,7 +324,7 @@ function BookDetail() {
       </div>
 
       {/* Section Wikipedia */}
-      <WikiInfo bookTitle={book.title} authorName={firstAuthor} />
+      <WikiInfo bookTitle={book.title} authorName={firstAuthorName} />
 
       {/* Lien vers Open Library pour plus d'infos */}
       <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>

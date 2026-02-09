@@ -1,9 +1,10 @@
+import { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import { lazy, Suspense } from 'react';
 import Layout from './components/Layout/Layout';
 import Loader from './components/Loader/Loader';
+import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 
-// Lazy loading des pages pour améliorer les performances
+// Lazy loading des pages pour optimiser le bundle initial
 const Home = lazy(() => import('./pages/Home'));
 const SearchResults = lazy(() => import('./pages/SearchResults'));
 const AdvancedSearch = lazy(() => import('./pages/AdvancedSearch'));
@@ -15,44 +16,26 @@ const NotFound = lazy(() => import('./pages/NotFound'));
  * Point d'entrée de l'application.
  * On définit ici les routes principales du site.
  * Le Layout englobe toutes les pages pour garder le header/footer.
+ * Suspense gère le chargement asynchrone des pages.
+ * ErrorBoundary capture les erreurs React pour éviter les écrans blancs.
  */
 function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={
-          <Suspense fallback={<Loader text="Chargement de la page..." />}>
-            <Home />
-          </Suspense>
-        } />
-        <Route path="/search" element={
-          <Suspense fallback={<Loader text="Chargement des résultats..." />}>
-            <SearchResults />
-          </Suspense>
-        } />
-        <Route path="/advanced-search" element={
-          <Suspense fallback={<Loader text="Chargement..." />}>
-            <AdvancedSearch />
-          </Suspense>
-        } />
-        <Route path="/favorites" element={
-          <Suspense fallback={<Loader text="Chargement des favoris..." />}>
-            <Favorites />
-          </Suspense>
-        } />
-        <Route path="/book/:workId" element={
-          <Suspense fallback={<Loader text="Chargement du livre..." />}>
-            <BookDetail />
-          </Suspense>
-        } />
-        {/* Route 404 pour les URLs invalides */}
-        <Route path="*" element={
-          <Suspense fallback={<Loader />}>
-            <NotFound />
-          </Suspense>
-        } />
-      </Route>
-    </Routes>
+    <ErrorBoundary>
+      <Suspense fallback={<Loader text="Chargement de la page..." />}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/search" element={<SearchResults />} />
+            <Route path="/advanced-search" element={<AdvancedSearch />} />
+            <Route path="/favorites" element={<Favorites />} />
+            <Route path="/book/:workId" element={<BookDetail />} />
+            {/* Route 404 pour les URLs invalides */}
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 

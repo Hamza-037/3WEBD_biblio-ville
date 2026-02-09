@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { useFavorites } from '../../contexts/FavoritesContext';
+import { useFavoritesContext } from '../../context/FavoritesContext';
 import SearchBar from '../SearchBar/SearchBar';
 
 /**
@@ -10,7 +10,7 @@ import SearchBar from '../SearchBar/SearchBar';
  */
 function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { favoritesCount } = useFavorites();
+  const { count } = useFavoritesContext();
 
   const toggleMenu = () => setMobileMenuOpen((prev) => !prev);
 
@@ -42,11 +42,7 @@ function Header() {
             Recherche avancée
           </NavLink>
           <NavLink to="/favorites" onClick={closeMenu}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: '16px', height: '16px', marginRight: '4px' }}>
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-            Favoris
-            {favoritesCount > 0 && <span className="favorites-badge">{favoritesCount}</span>}
+            Favoris{count > 0 && <span className="fav-badge">{count}</span>}
           </NavLink>
         </nav>
 

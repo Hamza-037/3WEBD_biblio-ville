@@ -94,6 +94,24 @@ function Home() {
     return change.kind || 'Mise à jour';
   };
 
+  /**
+   * Extrait un lien cliquable depuis un changement récent.
+   * Retourne le workId si le changement concerne un livre, sinon null.
+   */
+  const getChangeLink = (change) => {
+    if (change.changes && change.changes.length > 0) {
+      const firstChange = change.changes[0];
+      if (firstChange.key) {
+        // Vérifie si c'est un /works/ ou /books/
+        if (firstChange.key.includes('/works/')) {
+          const workId = firstChange.key.split('/works/')[1]?.split('/')[0];
+          if (workId) return `/book/${workId}`;
+        }
+      }
+    }
+    return null;
+  };
+
   return (
     <div className="home-page">
       {/* Bannière d'accueil */}
@@ -140,24 +158,41 @@ function Home() {
 
         {!changesLoading && !changesError && recentChanges.length > 0 && (
           <div className="recent-changes-list">
-            {recentChanges.map((change, index) => (
-              <div key={change.id || index} className="recent-change-item">
-                <span className={`recent-change-kind ${getChangeKindClass(change.kind)}`}>
-                  {change.kind || 'update'}
-                </span>
-                <div className="recent-change-info">
-                  <p className="recent-change-title">{getChangeTitle(change)}</p>
-                  <p className="recent-change-date">
-                    {formatDate(change.timestamp)}
-                  </p>
-                </div>
-                {change.author && (
-                  <span className="recent-change-author">
-                    par {change.author.key || 'anonyme'}
+            {recentChanges.map((change, index) => {
+              const link = getChangeLink(change);
+              const content = (
+                <>
+                  <span className={`recent-change-kind ${getChangeKindClass(change.kind)}`}>
+                    {change.kind || 'update'}
                   </span>
-                )}
-              </div>
-            ))}
+                  <div className="recent-change-info">
+                    <p className="recent-change-title">{getChangeTitle(change)}</p>
+                    <p className="recent-change-date">
+                      {formatDate(change.timestamp)}
+                    </p>
+                  </div>
+                  {change.author && (
+                    <span className="recent-change-author">
+                      par {change.author.key || 'anonyme'}
+                    </span>
+                  )}
+                </>
+              );
+
+              return link ? (
+                <Link
+                  key={change.id || index}
+                  to={link}
+                  className="recent-change-item recent-change-link"
+                >
+                  {content}
+                </Link>
+              ) : (
+                <div key={change.id || index} className="recent-change-item">
+                  {content}
+                </div>
+              );
+            })}
           </div>
         )}
       </section>

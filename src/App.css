@@ -85,15 +85,26 @@ button {
 }
 
 /* --- Typographie --- */
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   font-family: var(--font-heading);
   color: var(--color-primary-dark);
   line-height: 1.3;
 }
 
-h1 { font-size: 2rem; }
-h2 { font-size: 1.5rem; }
-h3 { font-size: 1.2rem; }
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.2rem;
+}
 
 /* --- Layout principal --- */
 #root {
@@ -114,6 +125,90 @@ h3 { font-size: 1.2rem; }
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 2rem 1.5rem;
+}
+
+/* --- Skip Link (accessibilité) --- */
+.skip-link {
+  position: absolute;
+  top: -50px;
+  left: 16px;
+  background: var(--color-primary);
+  color: white;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-sm);
+  z-index: 1001;
+  transition: top 0.3s ease;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 16px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* --- Error Boundary --- */
+.error-boundary {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: var(--color-bg);
+}
+
+.error-boundary-content {
+  max-width: 500px;
+  text-align: center;
+}
+
+.error-boundary-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.error-boundary h1 {
+  font-size: 1.75rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-primary-dark);
+}
+
+.error-boundary p {
+  color: var(--color-text-light);
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+
+.error-boundary-details {
+  text-align: left;
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.error-boundary-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.5rem;
+}
+
+.error-boundary-details pre {
+  font-size: 0.8rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--color-error);
+}
+
+.error-boundary-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 /* ========================
@@ -511,6 +606,7 @@ h3 { font-size: 1.2rem; }
   margin-bottom: 0.3rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.35;
@@ -626,7 +722,9 @@ h3 { font-size: 1.2rem; }
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .loader-text {
@@ -785,6 +883,22 @@ h3 { font-size: 1.2rem; }
   font-size: 0.78rem;
   color: var(--color-text-light);
   flex-shrink: 0;
+}
+
+/* Style pour les changements récents cliquables */
+.recent-change-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.recent-change-link:hover {
+  background: var(--color-bg-alt);
+  border-color: var(--color-primary);
+}
+
+.recent-change-link:hover .recent-change-title {
+  color: var(--color-primary);
 }
 
 /* ========================
@@ -1155,6 +1269,119 @@ h3 { font-size: 1.2rem; }
 .not-found-page p {
   color: var(--color-text-light);
   margin-bottom: 2rem;
+}
+
+/* ========================
+   FAVORITES
+   ======================== */
+.fav-btn {
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  line-height: 1;
+}
+
+.fav-btn:hover {
+  background: rgba(0, 0, 0, 0.7);
+  transform: scale(1.1);
+}
+
+.fav-btn.active {
+  color: #f0c040;
+}
+
+/* Bouton favori sur les cartes */
+.fav-btn-card {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 1.1rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.book-card:hover .fav-btn-card,
+.fav-btn-card.active {
+  opacity: 1;
+}
+
+/* Bouton favori sur la page détail */
+.fav-btn-detail {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fav-btn-detail:hover {
+  background: var(--color-bg-alt);
+  transform: none;
+}
+
+.fav-btn-detail.active {
+  background: #fef3e0;
+  border-color: #f0c040;
+  color: #9a6c00;
+}
+
+.book-detail-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.book-detail-title-row .book-detail-title {
+  margin-bottom: 0;
+}
+
+/* Badge compteur dans le header */
+.fav-badge {
+  background: var(--color-accent);
+  color: white;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* Page favoris */
+.favorites-page h1 {
+  margin-bottom: 0.25rem;
+}
+
+.favorites-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.favorites-count {
+  color: var(--color-text-light);
+  font-size: 0.95rem;
+}
+
+.favorites-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--color-text-muted);
 }
 
 /* ========================

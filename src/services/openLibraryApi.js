@@ -10,6 +10,51 @@ const COVERS_URL = 'https://covers.openlibrary.org';
 // Timeout pour éviter que l'UI reste bloquée si l'API ne répond pas
 const FETCH_TIMEOUT = 10000;
 
+// ============================================
+// SYSTÈME DE CACHE EN MÉMOIRE
+// ============================================
+
+const cache = new Map();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+/**
+ * Récupère une valeur du cache si elle existe et n'est pas expirée
+ */
+function getCached(key) {
+  const cached = cache.get(key);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+    return cached.data;
+  }
+  // Supprime l'entrée expirée
+  if (cached) {
+    cache.delete(key);
+  }
+  return null;
+}
+
+/**
+ * Stocke une valeur dans le cache avec un timestamp
+ */
+function setCache(key, data) {
+  // Limite la taille du cache (max 100 entrées)
+  if (cache.size >= 100) {
+    const oldestKey = cache.keys().next().value;
+    cache.delete(oldestKey);
+  }
+  cache.set(key, { data, timestamp: Date.now() });
+}
+
+/**
+ * Vide le cache (utile pour les tests ou le refresh forcé)
+ */
+export function clearCache() {
+  cache.clear();
+}
+
+// ============================================
+// FETCH UTILS
+// ============================================
+
 /**
  * Wrapper fetch avec timeout et gestion d'erreur
  * On utilise AbortController pour annuler la requête après un délai
@@ -38,6 +83,25 @@ async function fetchWithTimeout(url, timeout = FETCH_TIMEOUT) {
 }
 
 /**
+ * Fetch avec cache intégré
+ */
+async function fetchWithCache(url, timeout = FETCH_TIMEOUT) {
+  // Vérifie le cache d'abord
+  const cached = getCached(url);
+  if (cached) {
+    return cached;
+  }
+
+  // Sinon, fait la requête
+  const data = await fetchWithTimeout(url, timeout);
+
+  // Stocke en cache
+  setCache(url, data);
+
+  return data;
+}
+
+/**
  * Recherche rapide de livres par titre.
  * Retourne une liste paginée avec les infos essentielles.
  */
@@ -50,7 +114,7 @@ export async function searchBooks(query, page = 1, limit = 20) {
   const offset = (page - 1) * limit;
   const url = `${BASE_URL}/search.json?title=${encodedQuery}&limit=${limit}&offset=${offset}&fields=key,title,author_name,first_publish_year,cover_i,edition_count,subject,publisher`;
 
-  const data = await fetchWithTimeout(url);
+  const data = await fetchWithCache(url);
   return {
     docs: data.docs || [],
     numFound: data.numFound || 0,
@@ -127,7 +191,7 @@ export async function getBookDetails(workId) {
   const cleanId = workId.startsWith('/works/') ? workId : `/works/${workId}`;
   const url = `${BASE_URL}${cleanId}.json`;
 
-  const data = await fetchWithTimeout(url);
+  const data = await fetchWithCache(url);
   return data;
 }
 
@@ -142,7 +206,7 @@ export async function getAuthorDetails(authorKey) {
   const url = `${BASE_URL}${cleanKey}.json`;
 
   try {
-    return await fetchWithTimeout(url);
+    return await fetchWithCache(url);
   } catch {
     // On ne bloque pas si l'auteur n'est pas trouvé
     return null;
@@ -164,12 +228,13 @@ export async function getRecentChanges(limit = 20) {
 /**
  * Récupère les livres tendance du moment.
  * Utile pour la page d'accueil.
+ * Note: Cette API peut être lente, on utilise le cache pour améliorer l'UX.
  */
 export async function getTrendingBooks(type = 'daily', limit = 12) {
   const url = `${BASE_URL}/trending/${type}.json?limit=${limit}`;
 
   try {
-    const data = await fetchWithTimeout(url);
+    const data = await fetchWithCache(url);
     return data.works || [];
   } catch {
     return [];

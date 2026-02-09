@@ -15,6 +15,7 @@ function Footer() {
         <div className="footer-links">
           <Link to="/">Accueil</Link>
           <Link to="/advanced-search">Recherche avancée</Link>
+          <Link to="/favorites">Favoris</Link>
           <a
             href="https://openlibrary.org"
             target="_blank"

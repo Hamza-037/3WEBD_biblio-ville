@@ -1,16 +1,116 @@
-# React + Vite
+# 📚 Bibliothèque Municipale - Biblio-Ville
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application web frontend pour la bibliothèque municipale, permettant de rechercher et explorer des millions de livres via les APIs Open Library et Wikipedia.
 
-Currently, two official plugins are available:
+![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react)
+![Vite](https://img.shields.io/badge/Vite-7.2-646CFF?logo=vite)
+![Tests](https://img.shields.io/badge/Tests-Vitest-6E9F18?logo=vitest)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🎯 Fonctionnalités
 
-## React Compiler
+- 🔍 **Recherche rapide** : Barre de recherche accessible sur toutes les pages avec suggestions en temps réel
+- 🔎 **Recherche avancée** : Filtres multi-critères (titre, auteur, sujet, période, éditeur, langue)
+- 📈 **Tendances** : Livres populaires du moment sur la page d'accueil
+- 📰 **Activité récente** : Derniers changements de la base Open Library
+- 📖 **Détail des livres** : Couverture, description, métadonnées, sujets, éditions
+- 🌐 **Intégration Wikipedia** : Description et image depuis Wikipedia pour chaque livre
+- ⭐ **Favoris** : Sauvegarde locale des livres préférés (persisté dans le navigateur)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 📋 Prérequis
 
-## Expanding the ESLint configuration
+- [Node.js](https://nodejs.org/) version 18.0 ou supérieure
+- npm (inclus avec Node.js)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🚀 Installation
+
+```bash
+# Cloner le projet
+git clone <repository-url>
+cd biblio-ville
+
+# Installer les dépendances
+npm install
+```
+
+## 💻 Lancement
+
+### Mode développement
+
+```bash
+npm run dev
+```
+
+L'application sera accessible sur **http://localhost:5173**
+
+### Build production
+
+```bash
+npm run build
+npm run preview
+```
+
+## 🧪 Tests
+
+```bash
+# Lancer les tests en mode watch
+npm run test
+
+# Lancer les tests une seule fois
+npm run test:run
+
+# Linter
+npm run lint
+```
+
+## 🏗️ Structure du projet
+
+```
+src/
+├── components/          # Composants réutilisables
+│   ├── BookCard/        # Carte de livre
+│   ├── BookList/        # Grille de livres
+│   ├── ErrorBoundary/   # Gestion des erreurs React
+│   ├── Layout/          # Header, Footer, Layout
+│   ├── Loader/          # Indicateur de chargement
+│   ├── Pagination/      # Navigation pagination
+│   ├── SearchBar/       # Barre de recherche
+│   └── WikiInfo/        # Section Wikipedia
+├── pages/               # Pages de l'application
+├── hooks/               # Hooks personnalisés
+├── services/            # Services API
+├── utils/               # Utilitaires (formatage, validation)
+├── context/             # Contextes React (favoris)
+└── __tests__/           # Tests unitaires
+```
+
+## 🔗 APIs utilisées
+
+- **[Open Library API](https://openlibrary.org/developers/api)** : Données des livres, recherche, couvertures
+- **[Wikipedia API](https://www.mediawiki.org/wiki/API:Main_page)** : Descriptions et images complémentaires
+
+## 🛠️ Technologies
+
+| Technologie | Version | Usage |
+|-------------|---------|-------|
+| React | 19.2 | Framework UI |
+| React Router | 6.30 | Routing |
+| Vite | 7.2 | Build tool |
+| Vitest | 4.0 | Tests unitaires |
+| Testing Library | 16.3 | Tests composants |
+
+## 📝 Scripts disponibles
+
+| Commande | Description |
+|----------|-------------|
+| `npm run dev` | Démarre le serveur de développement |
+| `npm run build` | Build pour la production |
+| `npm run preview` | Prévisualise le build de production |
+| `npm run test` | Lance les tests en mode watch |
+| `npm run test:run` | Lance les tests une seule fois |
+| `npm run lint` | Vérifie le code avec ESLint |
+
+## 👥 Équipe
+
+Projet académique réalisé par Hamza Hamdache, Cléo Henrioux et Mattis Robert.
+
+
