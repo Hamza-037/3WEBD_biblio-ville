@@ -184,6 +184,43 @@ h3 { font-size: 1.2rem; }
   background: rgba(255, 255, 255, 0.12);
 }
 
+/* Lien favoris avec icône et badge */
+.favorites-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.favorites-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+.favorites-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: #e74c3c;
+  color: white;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  animation: badgePop 0.3s ease;
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
 .header-search {
   flex: 1;
   max-width: 420px;
@@ -396,6 +433,7 @@ h3 { font-size: 1.2rem; }
    BOOK CARD
    ======================== */
 .book-card {
+  position: relative;
   background: var(--color-bg-card);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -409,6 +447,20 @@ h3 { font-size: 1.2rem; }
 .book-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
+}
+
+/* Bouton favoris sur la carte */
+.book-card-favorite {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.book-card:hover .book-card-favorite {
+  opacity: 1;
 }
 
 .book-card-link {
@@ -927,10 +979,19 @@ h3 { font-size: 1.2rem; }
   flex: 1;
 }
 
+.book-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
 .book-detail-title {
   font-size: 1.8rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0;
   line-height: 1.25;
+  flex: 1;
 }
 
 .book-detail-authors {

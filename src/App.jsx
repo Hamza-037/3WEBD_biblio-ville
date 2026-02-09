@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import SearchResults from './pages/SearchResults';
 import AdvancedSearch from './pages/AdvancedSearch';
 import BookDetail from './pages/BookDetail';
+import Favorites from './pages/Favorites';
 import NotFound from './pages/NotFound';
 
 /**
@@ -18,6 +19,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/search" element={<SearchResults />} />
         <Route path="/advanced-search" element={<AdvancedSearch />} />
+        <Route path="/favorites" element={<Favorites />} />
         <Route path="/book/:workId" element={<BookDetail />} />
         {/* Route 404 pour les URLs invalides */}
         <Route path="*" element={<NotFound />} />

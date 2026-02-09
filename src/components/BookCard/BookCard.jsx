@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { getCoverUrl } from '../../services/openLibraryApi';
 import { formatAuthors, extractWorkId } from '../../utils/formatters';
+import FavoriteButton from '../FavoriteButton/FavoriteButton';
 
 /**
  * Carte d'un livre affichée dans les grilles de résultats.
@@ -15,6 +16,9 @@ function BookCard({ book }) {
 
   return (
     <article className="book-card">
+      <div className="book-card-favorite">
+        <FavoriteButton book={book} variant="icon" />
+      </div>
       <Link to={`/book/${workId}`} className="book-card-link">
         <div className="book-card-cover">
           {coverUrl ? (

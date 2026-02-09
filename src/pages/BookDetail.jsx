@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getBookDetails, getBookEditions, getCoverUrl, getCoverByOlid } from '../services/openLibraryApi';
 import WikiInfo from '../components/WikiInfo/WikiInfo';
+import FavoriteButton from '../components/FavoriteButton/FavoriteButton';
 import Loader from '../components/Loader/Loader';
 import ErrorMessage from '../components/ErrorMessage/ErrorMessage';
 import { formatSubjects } from '../utils/formatters';
@@ -200,7 +201,10 @@ function BookDetail() {
         </div>
 
         <div className="book-detail-info">
-          <h1 className="book-detail-title">{book.title}</h1>
+          <div className="book-detail-header">
+            <h1 className="book-detail-title">{book.title}</h1>
+            <FavoriteButton book={{ key: `/works/${workId}`, title: book.title, author_name: authorIds, first_publish_year: book.first_publish_date }} variant="button" />
+          </div>
 
           {/* Auteurs */}
           {authorIds.length > 0 && (
