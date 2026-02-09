@@ -5,7 +5,7 @@
  * L'API REST (/api/rest_v1) pose des problèmes de CORS depuis le navigateur.
  */
 
-const WIKI_API_URL = 'https://en.wikipedia.org/w/api.php';
+const WIKI_API_URL = 'https://fr.wikipedia.org/w/api.php';
 
 /**
  * Recherche un article Wikipedia correspondant à un livre.
@@ -24,8 +24,8 @@ export async function getWikipediaInfo(bookTitle, authorName = '') {
 
     // On tente plusieurs requêtes : titre + auteur, puis titre seul
     const queries = [
-      `${bookTitle} novel`,
-      `${bookTitle} book`,
+      `${bookTitle} roman`,
+      `${bookTitle} livre`,
       bookTitle,
     ];
 
@@ -121,6 +121,6 @@ async function getPageExtract(title) {
     description: page.extract,
     shortDescription: page.description || '',
     imageUrl: page.thumbnail?.source || null,
-    pageUrl: page.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title)}`,
+    pageUrl: page.fullurl || `https://fr.wikipedia.org/wiki/${encodeURIComponent(page.title)}`,
   };
 }

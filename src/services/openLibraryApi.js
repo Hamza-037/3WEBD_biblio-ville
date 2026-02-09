@@ -126,56 +126,89 @@ export async function searchBooks(query, page = 1, limit = 20) {
 /**
  * Recherche avancée avec plusieurs critères.
  * On construit dynamiquement l'URL selon les filtres remplis par l'utilisateur.
+ * Note: L'API Open Library a des limitations sur certains filtres combinés.
  */
 export async function advancedSearch(filters, page = 1, limit = 20) {
-  const params = new URLSearchParams();
   const offset = (page - 1) * limit;
+  const queryParts = [];
 
-  // On ajoute chaque filtre non-vide aux paramètres
+  // Construction de la requête avec les critères textuels
   if (filters.title && filters.title.trim()) {
-    params.append('title', filters.title.trim());
+    queryParts.push(`title:${filters.title.trim()}`);
   }
   if (filters.author && filters.author.trim()) {
-    params.append('author', filters.author.trim());
+    queryParts.push(`author:${filters.author.trim()}`);
   }
   if (filters.subject && filters.subject.trim()) {
-    params.append('subject', filters.subject.trim());
+    queryParts.push(`subject:${filters.subject.trim()}`);
   }
-
-  // Gestion du filtre par période (année de début / fin)
-  if (filters.yearStart && filters.yearEnd) {
-    params.append('first_publish_year', `[${filters.yearStart} TO ${filters.yearEnd}]`);
-  } else if (filters.yearStart) {
-    params.append('first_publish_year', `[${filters.yearStart} TO *]`);
-  } else if (filters.yearEnd) {
-    params.append('first_publish_year', `[* TO ${filters.yearEnd}]`);
-  }
-
   if (filters.publisher && filters.publisher.trim()) {
-    params.append('publisher', filters.publisher.trim());
-  }
-  if (filters.language && filters.language.trim()) {
-    params.append('language', filters.language.trim());
+    queryParts.push(`publisher:${filters.publisher.trim()}`);
   }
 
-  // Au moins un critère est requis
-  if (params.toString().length === 0) {
+  // Gestion du filtre par période - on utilise first_publish_year directement
+  // Note: L'API ne supporte pas bien les plages, on filtre côté client si nécessaire
+  if (filters.yearStart && !filters.yearEnd) {
+    queryParts.push(`first_publish_year:${filters.yearStart}`);
+  } else if (filters.yearEnd && !filters.yearStart) {
+    queryParts.push(`first_publish_year:${filters.yearEnd}`);
+  } else if (filters.yearStart && filters.yearEnd) {
+    // Pour une plage, on fait une recherche large et on filtrera côté client
+    // ou on cherche autour de la moyenne
+    const midYear = Math.round((parseInt(filters.yearStart) + parseInt(filters.yearEnd)) / 2);
+    queryParts.push(`first_publish_year:${midYear}`);
+  }
+
+  // Au moins un critère textuel est requis
+  if (queryParts.length === 0 && !filters.language) {
     return { docs: [], numFound: 0, page: 1, totalPages: 0 };
   }
 
+  // Si seulement la langue est spécifiée, on demande un autre critère
+  // car l'API Open Library ne supporte pas bien le filtre langue seul
+  if (queryParts.length === 0 && filters.language) {
+    throw new Error('Veuillez ajouter au moins un autre critère (titre, auteur, sujet...) en plus de la langue.');
+  }
+
+  // Construction de l'URL
+  const params = new URLSearchParams();
+  params.append('q', queryParts.join(' AND '));
   params.append('limit', limit);
   params.append('offset', offset);
   params.append('fields', 'key,title,author_name,first_publish_year,cover_i,edition_count,subject,publisher,language');
 
-  const url = `${BASE_URL}/search.json?${params.toString()}`;
-  const data = await fetchWithTimeout(url);
+  // Ajout du filtre de langue si spécifié
+  if (filters.language && filters.language.trim()) {
+    params.append('language', filters.language.trim());
+  }
 
-  return {
-    docs: data.docs || [],
-    numFound: data.numFound || 0,
-    page: page,
-    totalPages: Math.ceil((data.numFound || 0) / limit),
-  };
+  const url = `${BASE_URL}/search.json?${params.toString()}`;
+
+  try {
+    const data = await fetchWithTimeout(url);
+
+    let docs = data.docs || [];
+
+    // Filtrage côté client pour les plages d'années (si l'API ne le fait pas bien)
+    if (filters.yearStart && filters.yearEnd) {
+      const yearStart = parseInt(filters.yearStart);
+      const yearEnd = parseInt(filters.yearEnd);
+      docs = docs.filter(book => {
+        if (!book.first_publish_year) return true; // On garde les livres sans date
+        return book.first_publish_year >= yearStart && book.first_publish_year <= yearEnd;
+      });
+    }
+
+    return {
+      docs: docs,
+      numFound: data.numFound || 0,
+      page: page,
+      totalPages: Math.ceil((data.numFound || 0) / limit),
+    };
+  } catch (err) {
+    console.error('Erreur recherche avancée:', err);
+    throw new Error('Impossible de contacter le serveur. Vérifiez votre connexion internet.');
+  }
 }
 
 /**
