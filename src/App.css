@@ -170,12 +170,16 @@ h3 { font-size: 1.2rem; }
 }
 
 .header-nav a {
+  display: inline-flex;
+  align-items: center;
   color: rgba(255, 255, 255, 0.85);
   padding: 0.5rem 0.9rem;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   font-weight: 500;
   transition: all 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .header-nav a:hover,
@@ -184,34 +188,23 @@ h3 { font-size: 1.2rem; }
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* Lien favoris avec icône et badge */
-.favorites-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  position: relative;
-}
-
-.favorites-link svg {
-  width: 18px;
-  height: 18px;
+.header-nav a svg {
+  flex-shrink: 0;
 }
 
 .favorites-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   background: #e74c3c;
   color: white;
-  border-radius: 10px;
-  font-size: 0.7rem;
+  border-radius: 9px;
+  font-size: 0.65rem;
   font-weight: 700;
-  position: absolute;
-  top: -8px;
-  right: -8px;
+  margin-left: 6px;
   animation: badgePop 0.3s ease;
 }
 

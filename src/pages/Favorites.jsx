@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { useFavorites } from '../../contexts/FavoritesContext';
-import BookList from '../../components/BookList/BookList';
+import { useFavorites } from '../contexts/FavoritesContext';
+import BookList from '../components/BookList/BookList';
 import './Favorites.css';
 
 /**
